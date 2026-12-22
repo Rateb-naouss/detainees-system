@@ -1,12 +1,13 @@
 import React from 'react';
-import { Users, Building2, CalendarDays, UserCheck, CheckCircle2, UserX } from 'lucide-react';
+import { Users, Building2, UserCheck, UserPlus } from 'lucide-react';
 import { Detainee } from '../types';
 
 interface StatsCardsProps {
   detainees: Detainee[];
+  onOpenAddModal: () => void;
 }
 
-export const StatsCards: React.FC<StatsCardsProps> = ({ detainees }) => {
+export const StatsCards: React.FC<StatsCardsProps> = ({ detainees, onOpenAddModal }) => {
   const total = detainees.length;
 
   // Active / Released / Transferred Status
@@ -20,15 +21,6 @@ export const StatsCards: React.FC<StatsCardsProps> = ({ detainees }) => {
 
   // Unique cells
   const uniqueCells = Array.from(new Set(detainees.map(d => d.detentionCell).filter(Boolean)));
-
-  // Detained in last 7 days
-  const sevenDaysAgo = new Date();
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-  const recentDetainees = detainees.filter(d => {
-    if (!d.detentionDate) return false;
-    const date = new Date(d.detentionDate);
-    return date >= sevenDaysAgo;
-  }).length;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 no-print">
@@ -59,7 +51,7 @@ export const StatsCards: React.FC<StatsCardsProps> = ({ detainees }) => {
             )}
           </div>
         </div>
-        <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+        <div className="w-12 h-12 rounded-xl bg-teal-50 text-[#145563] flex items-center justify-center shrink-0">
           <Users className="w-6 h-6" />
         </div>
       </div>
@@ -79,7 +71,7 @@ export const StatsCards: React.FC<StatsCardsProps> = ({ detainees }) => {
             نسبة الذكور {total > 0 ? Math.round((malesCount / total) * 100) : 0}%
           </p>
         </div>
-        <div className="w-12 h-12 rounded-xl bg-slate-50 text-slate-700 flex items-center justify-center">
+        <div className="w-12 h-12 rounded-xl bg-slate-50 text-slate-700 flex items-center justify-center shrink-0">
           <UserCheck className="w-6 h-6" />
         </div>
       </div>
@@ -92,23 +84,30 @@ export const StatsCards: React.FC<StatsCardsProps> = ({ detainees }) => {
           </p>
           <h3 className="text-2xl font-bold text-slate-800">{uniqueCells.length}</h3>
         </div>
-        <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+        <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
           <Building2 className="w-6 h-6" />
         </div>
       </div>
 
-      {/* Recent Detentions */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex items-center justify-between">
+      {/* Add New Detainee Action Button (replacing last 7 days card) */}
+      <button
+        id="add-detainee-btn"
+        type="button"
+        onClick={onOpenAddModal}
+        className="group rounded-xl bg-gradient-to-l from-[#0f3f4a] to-[#1a6877] hover:from-[#124c59] hover:to-[#1f7889] text-white border border-[#c9a86a]/60 p-5 shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-between text-right cursor-pointer"
+      >
         <div>
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-            توقيفات آخر 7 أيام
+          <p className="text-xs font-semibold text-[#f1deb5] mb-1">
+            تسجيل سجل جديد
           </p>
-          <h3 className="text-2xl font-bold text-slate-800">{recentDetainees}</h3>
+          <span className="text-lg font-extrabold text-white block leading-snug">
+            إضافة موقوف جديد
+          </span>
         </div>
-        <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-          <CalendarDays className="w-6 h-6" />
+        <div className="w-12 h-12 rounded-xl bg-white/15 group-hover:bg-[#c9a86a] group-hover:text-[#0f3f4a] text-white flex items-center justify-center transition-colors shrink-0 border border-white/20">
+          <UserPlus className="w-6 h-6" />
         </div>
-      </div>
+      </button>
     </div>
   );
 };

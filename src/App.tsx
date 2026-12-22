@@ -265,7 +265,6 @@ export default function App() {
       {/* Main Navbar */}
       <Navbar
         detainees={detainees}
-        onOpenAddModal={handleOpenAddModal}
         onOpenBackupModal={() => setIsBackupModalOpen(true)}
       />
 
@@ -273,7 +272,7 @@ export default function App() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         
         {/* Quick Stats Metrics */}
-        <StatsCards detainees={detainees} />
+        <StatsCards detainees={detainees} onOpenAddModal={handleOpenAddModal} />
 
         {/* Search & Advanced Filters */}
         <FilterBar
@@ -298,7 +297,7 @@ export default function App() {
       <footer className="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p>
-            سجل الموقوفين - مصمم للعمل على الحاسوب دون الحاجة لاتصال بالإنترنت - تصميم الملازم الأول راتب نعوس
+            سجل الموقوفين في النظارات - تصميم الملازم الأول راتب نعوس
           </p>
           
         </div>

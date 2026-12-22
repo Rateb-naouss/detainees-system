@@ -6,15 +6,19 @@ import {
   Database, 
   CheckCircle2, 
   AlertCircle,
-  FolderOpen
+  FolderOpen,
+  FileSpreadsheet,
+  Loader2
 } from 'lucide-react';
 import { Detainee } from '../types';
 import { ElectronAppInfo } from '../types/electron';
 import { downloadBackupJSON, importBackupJSON } from '../utils/storage';
+import { importDetaineesFromExcel } from '../utils/importExcel';
 import { 
   downloadSQLiteDB, 
   getDatabaseInfo, 
   importJSONToSQLite, 
+  fetchDetaineesFromDB,
   DatabaseInfo 
 } from '../utils/api';
 
@@ -32,7 +36,9 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
   onUpdateDetainees,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const excelInputRef = useRef<HTMLInputElement>(null);
   const [statusMessage, setStatusMessage] = useState<{ text: string; isError?: boolean } | null>(null);
+  const [isImporting, setIsImporting] = useState(false);
   const [dbInfo, setDbInfo] = useState<DatabaseInfo | null>(null);
   const [electronInfo, setElectronInfo] = useState<ElectronAppInfo | null>(null);
 
@@ -63,6 +69,7 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    setIsImporting(true);
     try {
       const importedRecords = await importBackupJSON(file);
       if (importedRecords.length === 0) {
@@ -70,9 +77,14 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
         return;
       }
 
-      // Also persist to SQLite backend
-      await importJSONToSQLite(importedRecords);
-      onUpdateDetainees(importedRecords);
+      // Persist to SQLite backend
+      const saveRes = await importJSONToSQLite(importedRecords);
+      if (!saveRes.success) {
+        throw new Error(saveRes.error || 'فشل حفظ السجلات في قاعدة بيانات SQLite');
+      }
+
+      const refreshed = await fetchDetaineesFromDB();
+      onUpdateDetainees(refreshed.success ? refreshed.data : importedRecords);
       setStatusMessage({ text: `تم استعادة وتحديث ${importedRecords.length} سجلاً في قاعدة بيانات SQLite بنجاح!` });
       getDatabaseInfo().then(setDbInfo);
     } catch (err: unknown) {
@@ -81,13 +93,57 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
         isError: true 
       });
     } finally {
+      setIsImporting(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleImportExcelFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsImporting(true);
+    setStatusMessage({ text: `جاري قراءة واستيراد البيانات من ${file.name}...` });
+    try {
+      const result = await importDetaineesFromExcel(file, detainees);
+      if (result.records.length === 0) {
+        setStatusMessage({
+          text: 'لم يتم العثور على أي سجلات صالحة في ملف Excel. تأكد من وجود عمودي «اسم الموقوف» و«الشهرة» أو «الاسم الكامل».',
+          isError: true,
+        });
+        return;
+      }
+
+      const saveRes = await importJSONToSQLite(result.records);
+      if (!saveRes.success) {
+        throw new Error(saveRes.error || 'فشل حفظ بيانات Excel في قاعدة بيانات SQLite');
+      }
+
+      const refreshed = await fetchDetaineesFromDB();
+      if (refreshed.success) {
+        onUpdateDetainees(refreshed.data);
+      }
+
+      const summaryParts = [
+        `تم استيراد ${saveRes.count ?? result.records.length} سجلاً من ملف Excel بنجاح`,
+        `(جديد: ${result.addedCount}، محدّث: ${result.updatedCount}${result.skippedCount > 0 ? `، متجاهل لعدم اكتمال الاسم: ${result.skippedCount}` : ''})`,
+      ];
+      setStatusMessage({ text: summaryParts.join(' ') });
+      getDatabaseInfo().then(setDbInfo);
+    } catch (err: unknown) {
+      setStatusMessage({
+        text: err instanceof Error ? err.message : 'فشل استيراد ملف Excel، تأكد من صلاحية الملف',
+        isError: true,
+      });
+    } finally {
+      setIsImporting(false);
+      if (excelInputRef.current) excelInputRef.current.value = '';
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs no-print">
-      <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg p-6 animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 animate-in fade-in zoom-in-95 duration-150">
         
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
@@ -210,17 +266,46 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
             <span className="text-xs font-medium text-blue-600">تصدير</span>
           </button>
 
+          {/* Import Excel File */}
+          <button
+            onClick={() => excelInputRef.current?.click()}
+            disabled={isImporting}
+            className="w-full flex items-center justify-between p-3 rounded-xl border border-teal-200 bg-teal-50/40 hover:border-teal-500 hover:bg-teal-50 transition group cursor-pointer text-right disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center group-hover:bg-teal-600 group-hover:text-white transition">
+                {isImporting ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileSpreadsheet className="w-5 h-5" />}
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <span>استرجاع أو استيراد بيانات Excel</span>
+                  <span className="bg-teal-100 text-teal-800 text-[10px] px-1.5 py-0.5 rounded font-mono font-bold">.xlsx / .xls / .csv</span>
+                </h4>
+                <p className="text-[11px] text-slate-500">إضافة وتحديث سجلات من ملف Excel مع الحفاظ على الصور الحالية</p>
+              </div>
+            </div>
+            <span className="text-xs font-bold text-teal-700">استيراد</span>
+          </button>
+          <input
+            ref={excelInputRef}
+            type="file"
+            accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"
+            className="hidden"
+            onChange={handleImportExcelFile}
+          />
+
           {/* Import JSON Backup */}
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition group cursor-pointer text-right"
+            disabled={isImporting}
+            className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition group cursor-pointer text-right disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition">
-                <Upload className="w-5 h-5" />
+                {isImporting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
               </div>
               <div>
-                <h4 className="text-xs font-bold text-slate-800">استرجاع أو استيراد نسخة احتياطية</h4>
+                <h4 className="text-xs font-bold text-slate-800">استرجاع أو استيراد نسخة احتياطية (JSON)</h4>
                 <p className="text-[11px] text-slate-500">استيراد ملف JSON محفوظ مسبقاً وتخزينه في SQLite</p>
               </div>
             </div>

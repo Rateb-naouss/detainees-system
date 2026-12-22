@@ -48,12 +48,14 @@ let dbInstance: Database | null = null;
  * Resolves sql-wasm.wasm across dev, tsx, Vite/esbuild, and packaged Electron ASAR
  */
 function resolveSqlWasmPath(file: string): string {
+  const resourcesPath = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath;
   const candidates = [
-    path.join(currentDir, file).replace('app.asar', 'app.asar.unpacked'),
+    resourcesPath ? path.join(resourcesPath, 'app.asar.unpacked', 'dist-electron', file) : '',
+    path.join(currentDir, file).replace(/app\.asar([\\/])/, 'app.asar.unpacked$1'),
     path.join(currentDir, file),
     path.resolve(currentDir, '../node_modules/sql.js/dist', file),
     path.resolve(process.cwd(), 'node_modules/sql.js/dist', file),
-  ];
+  ].filter(Boolean);
 
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
@@ -171,9 +173,15 @@ function createTables(db: Database) {
 export function persistDB(): void {
   if (!dbInstance) return;
   try {
+    const dir = path.dirname(DB_PATH);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
     const data = dbInstance.export();
     const buffer = Buffer.from(data);
-    fs.writeFileSync(DB_PATH, buffer);
+    const tmpPath = `${DB_PATH}.tmp`;
+    fs.writeFileSync(tmpPath, buffer);
+    fs.renameSync(tmpPath, DB_PATH);
   } catch (err) {
     console.error('[SQLite] Failed to persist database to file:', err);
   }
@@ -480,7 +488,10 @@ export async function getAllDetainees(): Promise<DetaineeRecord[]> {
 /**
  * Inserts or updates a detainee record in SQLite
  */
-export async function saveDetaineeRecord(detainee: DetaineeRecord): Promise<DetaineeRecord> {
+export async function saveDetaineeRecord(
+  detainee: DetaineeRecord,
+  options: { skipPersist?: boolean } = {}
+): Promise<DetaineeRecord> {
   const db = await initDB();
 
   // If editing an existing record, check if photos were removed so we can clean up old files
@@ -566,7 +577,9 @@ export async function saveDetaineeRecord(detainee: DetaineeRecord): Promise<Deta
     ]
   );
 
-  persistDB();
+  if (!options.skipPersist) {
+    persistDB();
+  }
 
   return {
     ...detainee,
@@ -638,9 +651,12 @@ export async function batchImportDetainees(records: DetaineeRecord[]): Promise<n
   let count = 0;
   for (const record of records) {
     if (record && record.id && record.firstName && record.lastName) {
-      await saveDetaineeRecord(record);
+      await saveDetaineeRecord(record, { skipPersist: true });
       count++;
     }
+  }
+  if (count > 0) {
+    persistDB();
   }
   return count;
 }

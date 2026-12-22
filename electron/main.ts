@@ -1,6 +1,7 @@
 import {
   app,
   BrowserWindow,
+  dialog,
   Menu,
   MenuItemConstructorOptions,
   ipcMain,
@@ -191,7 +192,7 @@ function setupDownloadHandler() {
 function createMainWindow(targetUrl: string) {
   const iconFile = process.platform === 'win32' ? 'icon.ico' : 'icon.png';
   const rawIconPath = path.join(app.getAppPath(), 'build', iconFile);
-  const unpackedIconPath = rawIconPath.replace('app.asar', 'app.asar.unpacked');
+  const unpackedIconPath = rawIconPath.replace(/app\.asar([\\/])/, 'app.asar.unpacked$1');
   const iconPath = fs.existsSync(unpackedIconPath) ? unpackedIconPath : rawIconPath;
   const preloadPath = path.join(currentDir, 'preload.cjs');
 
@@ -242,6 +243,11 @@ app.whenReady().then(async () => {
     createMainWindow(serverUrl);
   } catch (err) {
     console.error('[Electron] Failed to initialize application:', err);
+    const details = err instanceof Error ? err.message : String(err);
+    dialog.showErrorBox(
+      'خطأ في تشغيل نظام إدارة الموقوفين',
+      `تعذر تشغيل قاعدة البيانات المحلية أو الخادم الداخلي.\n\nالتفاصيل:\n${details}`
+    );
     app.quit();
   }
 
