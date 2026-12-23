@@ -264,7 +264,6 @@ export default function App() {
 
       {/* Main Navbar */}
       <Navbar
-        detainees={detainees}
         onOpenBackupModal={() => setIsBackupModalOpen(true)}
       />
 

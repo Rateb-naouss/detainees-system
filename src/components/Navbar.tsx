@@ -1,16 +1,12 @@
 import React from 'react';
-import { FileSpreadsheet, Database, Calendar } from 'lucide-react';
-import { Detainee } from '../types';
-import { exportDetaineesToExcel } from '../utils/exportExcel';
+import { Database, Calendar } from 'lucide-react';
 import isfLogo from '../assets/images/isf_logo_1790025317319.jpg';
 
 interface NavbarProps {
-  detainees: Detainee[];
   onOpenBackupModal: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  detainees,
   onOpenBackupModal,
 }) => {
   const currentDateStr = new Intl.DateTimeFormat('ar-EG', {
@@ -59,16 +55,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Right Toolbar */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              id="export-all-excel-btn"
-              onClick={() => exportDetaineesToExcel(detainees, 'كافة_سجلات_الموقوفين')}
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/12 hover:bg-white/22 text-white text-sm font-semibold border border-white/20 transition cursor-pointer"
-              title="تصدير جميع السجلات إلى جدول إكسل"
-            >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-300" />
-              <span className="hidden sm:inline">export data</span>
-            </button>
-
             <button
               id="backup-restore-btn"
               onClick={onOpenBackupModal}

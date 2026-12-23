@@ -93,7 +93,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg shadow-xs transition cursor-pointer"
           >
             <FileSpreadsheet className="w-4 h-4" />
-            <span>تصدير النتائج (Excel)</span>
+            <span>export data</span>
           </button>
         </div>
       </div>
