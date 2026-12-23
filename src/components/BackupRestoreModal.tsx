@@ -171,7 +171,7 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
               قاعدة بيانات: SQLite 3 النشطة
             </span>
-            <span className="font-mono bg-slate-800 px-2 py-0.5 rounded text-slate-300">
+            <span className="tabular-nums bg-slate-800 px-2 py-0.5 rounded text-slate-300">
               {dbInfo?.dbFile || 'detainees.db'}
             </span>
           </div>
@@ -179,20 +179,20 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
               <span className="text-slate-400 block text-[11px]">حجم ملف قاعدة البيانات:</span>
-              <span className="font-mono font-bold text-slate-200">
+              <span className="tabular-nums font-bold text-slate-200">
                 {dbInfo?.fileSizeFormatted || 'نشط'}
               </span>
             </div>
             <div>
               <span className="text-slate-400 block text-[11px]">عدد السجلات المحفوظة:</span>
-              <span className="font-mono font-bold text-slate-200">
+              <span className="tabular-nums font-bold text-slate-200">
                 {detainees.length} سجل موقوف
               </span>
             </div>
           </div>
 
           <p className="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-800/80 leading-relaxed">
-            يتم تخزين السجلات في ملف حقيقي <code className="text-emerald-400 font-mono">detainees.db</code> وتخزين الصور المحسّنة في مجلد التخزين المخصص <code className="text-emerald-400 font-mono">uploads/photos</code> دون التأثير على سرعة الاستعلامات.
+            يتم تخزين السجلات في ملف حقيقي <code className="text-emerald-400 tabular-nums">detainees.db</code> وتخزين الصور المحسّنة في مجلد التخزين المخصص <code className="text-emerald-400 tabular-nums">uploads/photos</code> دون التأثير على سرعة الاستعلامات.
           </p>
 
           {window.electronAPI?.isElectron && (electronInfo?.dbPath || dbInfo?.dbPath) && (
@@ -200,7 +200,7 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
               <span className="text-slate-400 block mb-1">مسار التخزين المحلي على الجهاز:</span>
               <code
                 dir="ltr"
-                className="block bg-slate-950/70 text-emerald-300 font-mono px-2.5 py-1.5 rounded-lg break-all select-all text-[10px]"
+                className="block bg-slate-950/70 text-emerald-300 tabular-nums px-2.5 py-1.5 rounded-lg break-all select-all text-[10px]"
               >
                 {electronInfo?.dbPath || dbInfo?.dbPath}
               </code>
@@ -241,7 +241,7 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
               <div>
                 <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                   <span>تحميل ملف قاعدة البيانات الحقيقي (detainees.db)</span>
-                  <span className="bg-emerald-200 text-emerald-900 text-[10px] px-1.5 py-0.5 rounded font-mono font-bold">SQLite .db</span>
+                  <span className="bg-emerald-200 text-emerald-900 text-[10px] px-1.5 py-0.5 rounded tabular-nums font-bold">SQLite .db</span>
                 </h4>
                 <p className="text-[11px] text-slate-600">تنزيل نسخة مطابقة من ملف SQLite لنسخه أو نقله أو فتحه ببرامج SQLite</p>
               </div>
@@ -279,7 +279,7 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
               <div>
                 <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                   <span>استرجاع أو استيراد بيانات Excel</span>
-                  <span className="bg-teal-100 text-teal-800 text-[10px] px-1.5 py-0.5 rounded font-mono font-bold">.xlsx / .xls / .csv</span>
+                  <span className="bg-teal-100 text-teal-800 text-[10px] px-1.5 py-0.5 rounded tabular-nums font-bold">.xlsx / .xls / .csv</span>
                 </h4>
                 <p className="text-[11px] text-slate-500">إضافة وتحديث سجلات من ملف Excel مع الحفاظ على الصور الحالية</p>
               </div>

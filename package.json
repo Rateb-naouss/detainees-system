@@ -23,6 +23,7 @@
     "electron:dist:win": "npm run build && npm run electron:build-main && electron-builder --win --x64 --publish never"
   },
   "dependencies": {
+    "@fontsource/cairo": "^5.3.1",
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",

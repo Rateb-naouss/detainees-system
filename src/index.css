@@ -1,8 +1,20 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+  --font-mono: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+}
+
 @layer base {
-  body {
-    font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  html,
+  body,
+  button,
+  input,
+  select,
+  textarea,
+  code,
+  pre {
+    font-family: var(--font-sans);
   }
 }
 

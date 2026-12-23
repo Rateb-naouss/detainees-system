@@ -158,7 +158,7 @@ export const DetaineesTable: React.FC<DetaineesTableProps> = ({
                     className="hover:bg-blue-50/40 transition group"
                   >
                     {/* Index */}
-                    <td className="py-3 px-3 text-center text-xs font-mono text-slate-400">
+                    <td className="py-3 px-3 text-center text-xs tabular-nums text-slate-400">
                       {globalIndex}
                     </td>
 
@@ -182,7 +182,7 @@ export const DetaineesTable: React.FC<DetaineesTableProps> = ({
                           </div>
                         )}
                         {photoCount > 0 && (
-                          <span className="absolute bottom-0 right-0 left-0 bg-slate-900/80 text-[10px] text-white py-0.2 text-center font-mono">
+                          <span className="absolute bottom-0 right-0 left-0 bg-slate-900/80 text-[10px] text-white py-0.2 text-center tabular-nums">
                             {photoCount}/3
                           </span>
                         )}
@@ -225,7 +225,7 @@ export const DetaineesTable: React.FC<DetaineesTableProps> = ({
                         <span>{d.status || 'موقوف'}</span>
                       </span>
                       {d.status === 'أخلي سبيله' && d.releaseDate && (
-                        <div className="text-[10px] text-emerald-700 font-mono mt-1 font-medium" title="تاريخ إخلاء السبيل">
+                        <div className="text-[10px] text-emerald-700 tabular-nums mt-1 font-medium" title="تاريخ إخلاء السبيل">
                           {d.releaseDate}
                         </div>
                       )}
@@ -237,7 +237,7 @@ export const DetaineesTable: React.FC<DetaineesTableProps> = ({
                             </div>
                           )}
                           {d.transferDate && (
-                            <div className="text-[10px] text-blue-700 font-mono font-medium" title="تاريخ النقل">
+                            <div className="text-[10px] text-blue-700 tabular-nums font-medium" title="تاريخ النقل">
                               {d.transferDate}
                             </div>
                           )}
@@ -265,7 +265,7 @@ export const DetaineesTable: React.FC<DetaineesTableProps> = ({
                     </td>
 
                     {/* Detention Date */}
-                    <td className="py-3 px-3 font-mono text-xs text-slate-800 font-medium">
+                    <td className="py-3 px-3 tabular-nums text-xs text-slate-800 font-medium">
                       <div className="flex items-center gap-1.5">
                         <Calendar className="w-3.5 h-3.5 text-slate-400" />
                         <span>{d.detentionDate || '---'}</span>
@@ -283,7 +283,7 @@ export const DetaineesTable: React.FC<DetaineesTableProps> = ({
                     </td>
 
                     {/* Phone */}
-                    <td className="py-3 px-3 text-xs font-mono text-slate-700" dir="ltr">
+                    <td className="py-3 px-3 text-xs tabular-nums text-slate-700" dir="ltr">
                       {d.phoneNumber ? d.phoneNumber : '---'}
                     </td>
 

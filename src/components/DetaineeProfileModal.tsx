@@ -226,7 +226,7 @@ export const DetaineeProfileModal: React.FC<DetaineeProfileModalProps> = ({
               {detainee.status === 'أخلي سبيله' && (
                 <div>
                   <span className="text-slate-600 font-medium">تاريخ إخلاء السبيل: </span>
-                  <strong className="text-emerald-700 font-mono font-bold text-sm">
+                  <strong className="text-emerald-700 tabular-nums font-bold text-sm">
                     {detainee.releaseDate || '---'}
                   </strong>
                 </div>
@@ -242,7 +242,7 @@ export const DetaineeProfileModal: React.FC<DetaineeProfileModalProps> = ({
                   </div>
                   <div>
                     <span className="text-slate-600 font-medium">تاريخ النقل: </span>
-                    <strong className="text-blue-700 font-mono font-bold text-sm">
+                    <strong className="text-blue-700 tabular-nums font-bold text-sm">
                       {detainee.transferDate || '---'}
                     </strong>
                   </div>
@@ -266,12 +266,12 @@ export const DetaineeProfileModal: React.FC<DetaineeProfileModalProps> = ({
 
               <div>
                 <span className="text-slate-600 font-medium">تاريخ التوقيف: </span>
-                <strong className="text-slate-950 font-mono text-sm">{detainee.detentionDate || '---'}</strong>
+                <strong className="text-slate-950 tabular-nums text-sm">{detainee.detentionDate || '---'}</strong>
               </div>
 
               <div>
                 <span className="text-slate-600 font-medium">تاريخ تدوين المعلومة: </span>
-                <strong className="text-slate-950 font-mono">{detainee.recordDate || '---'}</strong>
+                <strong className="text-slate-950 tabular-nums">{detainee.recordDate || '---'}</strong>
               </div>
             </div>
 
@@ -338,13 +338,13 @@ export const DetaineeProfileModal: React.FC<DetaineeProfileModalProps> = ({
                         </span>
                         {detainee.status === 'أخلي سبيله' && (
                           <div className="text-[11px] text-emerald-800 mt-1 font-medium">
-                            تاريخ الإخلاء: <span className="font-mono font-bold">{detainee.releaseDate || '---'}</span>
+                            تاريخ الإخلاء: <span className="tabular-nums font-bold">{detainee.releaseDate || '---'}</span>
                           </div>
                         )}
                         {detainee.status === 'نقل الى سجن' && (
                           <div className="text-[11px] text-blue-900 mt-1 space-y-0.5">
                             <div>السجن: <span className="font-bold">{detainee.transferPrison || '---'}</span></div>
-                            <div>تاريخ النقل: <span className="font-mono font-bold">{detainee.transferDate || '---'}</span></div>
+                            <div>تاريخ النقل: <span className="tabular-nums font-bold">{detainee.transferDate || '---'}</span></div>
                           </div>
                         )}
                       </td>
@@ -419,7 +419,7 @@ export const DetaineeProfileModal: React.FC<DetaineeProfileModalProps> = ({
                       <td className="bg-slate-100 font-bold text-slate-800 p-2.5 border-l border-slate-200">
                         تاريخ الولادة
                       </td>
-                      <td className="p-2.5 text-slate-800 font-mono">
+                      <td className="p-2.5 text-slate-800 tabular-nums">
                         {detainee.dateOfBirth || 'غير مسجل'}
                       </td>
                     </tr>
@@ -435,7 +435,7 @@ export const DetaineeProfileModal: React.FC<DetaineeProfileModalProps> = ({
                       <td className="bg-slate-100 font-bold text-slate-800 p-2.5 border-l border-slate-200">
                         رقم الهاتف
                       </td>
-                      <td className="p-2.5 text-slate-800 font-mono" dir="ltr">
+                      <td className="p-2.5 text-slate-800 tabular-nums" dir="ltr">
                         {detainee.phoneNumber || '---'}
                       </td>
                     </tr>

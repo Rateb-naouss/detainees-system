@@ -13,8 +13,10 @@
     "build/icon.png",
     "build/icon.ico",
     "package.json",
+    "!dist/assets/aistudio/**",
     "!node_modules/**"
   ],
+  "afterPack": "scripts/after-pack.mjs",
   "electronLanguages": ["ar", "en-US"],
   "asarUnpack": [
     "dist-electron/sql-wasm.wasm",
@@ -49,6 +51,7 @@
     "deleteAppDataOnUninstall": false,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
+    "differentialPackage": false,
     "shortcutName": "نظام إدارة الموقوفين"
   },
   "portable": {

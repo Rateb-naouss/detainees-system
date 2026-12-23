@@ -809,7 +809,7 @@ export const DetaineeFormModal: React.FC<DetaineeFormModalProps> = ({
                                 {match.phoneNumber && (
                                   <>
                                     <span>•</span>
-                                    <span>الهاتف: <strong className="text-slate-800 font-mono font-semibold" dir="ltr">{match.phoneNumber}</strong></span>
+                                    <span>الهاتف: <strong className="text-slate-800 tabular-nums font-semibold" dir="ltr">{match.phoneNumber}</strong></span>
                                   </>
                                 )}
                               </div>
@@ -818,7 +818,7 @@ export const DetaineeFormModal: React.FC<DetaineeFormModalProps> = ({
                                 <span>آخر قيد: </span>
                                 <span className="font-semibold text-slate-700">{match.detentionCell || 'نظارة غير محددة'}</span>
                                 <span> بتاريخ </span>
-                                <span className="font-mono text-slate-700">{match.detentionDate || '---'}</span>
+                                <span className="tabular-nums text-slate-700">{match.detentionDate || '---'}</span>
                                 {match.crimeType && (
                                   <span> - الجرم: <span className="font-semibold text-slate-700">{match.crimeType}</span></span>
                                 )}
