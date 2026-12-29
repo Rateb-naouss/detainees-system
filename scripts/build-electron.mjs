@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { ensureIcons } from './ensure-icons.mjs';
+import { writeBuildMeta } from './write-build-meta.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,6 +17,9 @@ if (!fs.existsSync(outDir)) {
 async function run() {
   // Ensure ISF app icons (build/icon.png & build/icon.ico) exist before packaging
   ensureIcons();
+
+  // Embed version, GitHub repository, and commit SHA metadata for the in-app updater
+  writeBuildMeta({ outDir });
 
   // Bundle Electron main process + Express/SQLite server into CommonJS
   await build({

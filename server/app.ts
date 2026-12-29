@@ -4,6 +4,7 @@ import fs from 'fs';
 import {
   initDB,
   configureDataPaths,
+  getDataBaseDir,
   getDbPath,
   getUploadsDir,
   getAllDetainees,
@@ -14,6 +15,13 @@ import {
   persistDB,
   DetaineeRecord,
 } from './db.ts';
+import {
+  checkGitHubForUpdates,
+  normalizeGitHubRepo,
+  readBuildMeta,
+  readUpdateConfig,
+  writeUpdateConfig,
+} from './updateCore.ts';
 
 export interface BackendAppOptions {
   dataDir?: string;
@@ -176,6 +184,92 @@ export async function createBackendApp(options: BackendAppOptions = {}): Promise
     } catch (err) {
       console.error('Error importing batch into SQLite:', err);
       res.status(500).json({ success: false, error: 'فشل استيراد السجلات إلى SQLite' });
+    }
+  });
+
+  const getWebUpdatePaths = () => {
+    const baseDir = getDataBaseDir();
+    return {
+      configPath: path.join(baseDir, 'update-config.json'),
+      metaPath: path.join(process.cwd(), 'dist-electron', 'build-meta.json'),
+    };
+  };
+
+  const getFallbackVersion = () => {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'));
+      return String(pkg.version || '1.0.0');
+    } catch {
+      return '1.0.0';
+    }
+  };
+
+  /**
+   * GET /api/update/info - Returns current app build metadata and configured GitHub repo
+   */
+  app.get('/api/update/info', (_req, res) => {
+    const { configPath, metaPath } = getWebUpdatePaths();
+    const current = readBuildMeta(metaPath, getFallbackVersion());
+    const saved = readUpdateConfig(configPath);
+    res.json({
+      success: true,
+      mode: 'dev',
+      canSelfUpdate: false,
+      repo: saved.repo || current.repo,
+      current,
+      targetPath: '',
+    });
+  });
+
+  /**
+   * POST /api/update/config - Saves GitHub repository slug (owner/repo)
+   */
+  app.post('/api/update/config', (req, res) => {
+    const { configPath, metaPath } = getWebUpdatePaths();
+    const rawRepo = typeof req.body?.repo === 'string' ? req.body.repo.trim() : '';
+
+    if (!rawRepo) {
+      writeUpdateConfig(configPath, { repo: '' });
+      const current = readBuildMeta(metaPath, getFallbackVersion());
+      return res.json({ success: true, repo: current.repo });
+    }
+
+    const normalized = normalizeGitHubRepo(rawRepo);
+    if (!normalized) {
+      return res.status(400).json({
+        success: false,
+        error: 'صيغة المستودع غير صحيحة. مثال: username/repository',
+      });
+    }
+
+    writeUpdateConfig(configPath, { repo: normalized });
+    return res.json({ success: true, repo: normalized });
+  });
+
+  /**
+   * POST /api/update/check - Checks GitHub Releases for newer builds/versions
+   */
+  app.post('/api/update/check', async (req, res) => {
+    try {
+      const { configPath, metaPath } = getWebUpdatePaths();
+      const current = readBuildMeta(metaPath, getFallbackVersion());
+      const saved = readUpdateConfig(configPath);
+      const override = typeof req.body?.repo === 'string' ? normalizeGitHubRepo(req.body.repo) : '';
+      const repo = override || saved.repo || current.repo;
+
+      const result = await checkGitHubForUpdates({
+        repo,
+        current,
+        preferredKind: 'setup',
+      });
+      res.json(result);
+    } catch (err) {
+      console.error('Error checking GitHub updates:', err);
+      res.status(500).json({
+        success: false,
+        hasUpdate: false,
+        error: 'فشل التحقق من التحديثات على GitHub',
+      });
     }
   });
 

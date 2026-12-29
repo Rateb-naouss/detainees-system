@@ -14,6 +14,8 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { createBackendApp } from '../server/app.ts';
 import { getDataBaseDir, getDbPath, getUploadsDir, persistDB } from '../server/db.ts';
+import { isAllowedGitHubUrl } from '../server/updateCore.ts';
+import { DesktopUpdater } from './updater.ts';
 
 const currentDir =
   typeof __dirname !== 'undefined'
@@ -23,6 +25,7 @@ const currentDir =
 let mainWindow: BrowserWindow | null = null;
 let httpServer: http.Server | null = null;
 let serverUrl = '';
+let updater: DesktopUpdater | null = null;
 
 // Ensure single instance so two windows never contend over detainees.db
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
@@ -175,6 +178,40 @@ function registerIpcHandlers() {
       fs.mkdirSync(dir, { recursive: true });
     }
     return shell.openPath(dir);
+  });
+
+  updater = new DesktopUpdater(currentDir);
+
+  ipcMain.handle('electron:update-get-env', () => {
+    return updater!.getEnvironmentInfo();
+  });
+
+  ipcMain.handle('electron:update-save-repo', (_event, repo: string) => {
+    return updater!.saveRepo(typeof repo === 'string' ? repo : '');
+  });
+
+  ipcMain.handle('electron:update-check', async (_event, repoOverride?: string) => {
+    return updater!.checkForUpdates(typeof repoOverride === 'string' ? repoOverride : undefined);
+  });
+
+  ipcMain.handle('electron:update-download-apply', async () => {
+    return updater!.downloadAndApplyUpdate((progress) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('electron:update-progress', progress);
+      }
+    });
+  });
+
+  ipcMain.handle('electron:update-cancel', () => {
+    updater!.cancelDownload();
+  });
+
+  ipcMain.handle('electron:open-github-url', async (_event, url: string) => {
+    if (typeof url === 'string' && isAllowedGitHubUrl(url)) {
+      await shell.openExternal(url);
+      return true;
+    }
+    return false;
   });
 }
 

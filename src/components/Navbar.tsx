@@ -1,13 +1,17 @@
 import React from 'react';
-import { Database, Calendar } from 'lucide-react';
+import { Database, Calendar, RefreshCw } from 'lucide-react';
 import isfLogo from '../assets/images/isf_logo_1790025317319.jpg';
 
 interface NavbarProps {
   onOpenBackupModal: () => void;
+  onOpenUpdateModal: () => void;
+  hasUpdateAvailable?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenBackupModal,
+  onOpenUpdateModal,
+  hasUpdateAvailable = false,
 }) => {
   const currentDateStr = new Intl.DateTimeFormat('ar-EG', {
     weekday: 'long',
@@ -55,6 +59,22 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Right Toolbar */}
           <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              id="update-app-btn"
+              onClick={onOpenUpdateModal}
+              className="relative inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-[#c9a86a]/50 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+              title="التحقق من تحديثات البرنامج عبر GitHub"
+            >
+              <RefreshCw className="w-4 h-4 text-[#f1deb5]" />
+              <span className="hidden sm:inline">تحديث البرنامج</span>
+              {hasUpdateAvailable && (
+                <span
+                  className="absolute -top-1 -left-1 w-3 h-3 rounded-full bg-[#f59e0b] ring-2 ring-[#0f3f4a] animate-pulse"
+                  aria-label="يتوفر تحديث جديد"
+                />
+              )}
+            </button>
+
             <button
               id="backup-restore-btn"
               onClick={onOpenBackupModal}

@@ -7,6 +7,7 @@ import { DetaineeFormModal } from './components/DetaineeFormModal';
 import { DetaineeProfileModal } from './components/DetaineeProfileModal';
 import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { BackupRestoreModal } from './components/BackupRestoreModal';
+import { UpdateModal } from './components/UpdateModal';
 import { Detainee, DetaineeFilters } from './types';
 import { loadDetainees, saveDetainees } from './utils/storage';
 import { 
@@ -41,6 +42,8 @@ export default function App() {
   const [profileDetainee, setProfileDetainee] = useState<Detainee | null>(null);
   const [detaineeToDelete, setDetaineeToDelete] = useState<Detainee | null>(null);
   const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [hasUpdateAvailable, setHasUpdateAvailable] = useState(false);
 
   // Toast / Status banner
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -69,6 +72,24 @@ export default function App() {
       }
     }
     initData();
+  }, []);
+
+  // Silent non-blocking update check inside packaged Electron app (fails quietly when offline)
+  useEffect(() => {
+    if (!window.electronAPI?.isElectron) return;
+    const timer = window.setTimeout(async () => {
+      try {
+        const env = await window.electronAPI!.getUpdateEnv();
+        if (!env.canSelfUpdate || !env.repo) return;
+        const result = await window.electronAPI!.checkForUpdates();
+        if (result.success && result.hasUpdate) {
+          setHasUpdateAvailable(true);
+        }
+      } catch {
+        // Offline or unreachable — stay silent
+      }
+    }, 5000);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Sync state changes to localStorage as a safety mirror
@@ -265,6 +286,8 @@ export default function App() {
       {/* Main Navbar */}
       <Navbar
         onOpenBackupModal={() => setIsBackupModalOpen(true)}
+        onOpenUpdateModal={() => setIsUpdateModalOpen(true)}
+        hasUpdateAvailable={hasUpdateAvailable}
       />
 
       {/* Main Container */}
@@ -342,6 +365,13 @@ export default function App() {
           updateAndSaveDetainees(newList);
           showToast('تم تحديث وحفظ بيانات السجل بنجاح');
         }}
+      />
+
+      {/* GitHub Update Modal */}
+      <UpdateModal
+        isOpen={isUpdateModalOpen}
+        onClose={() => setIsUpdateModalOpen(false)}
+        onUpdateAvailabilityChange={setHasUpdateAvailable}
       />
 
     </div>
