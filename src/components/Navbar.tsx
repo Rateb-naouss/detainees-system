@@ -1,16 +1,14 @@
 import React from 'react';
-import { Database, Calendar, RefreshCw } from 'lucide-react';
+import { Calendar, Info } from 'lucide-react';
 import isfLogo from '../assets/images/isf_logo_1790025317319.jpg';
 
 interface NavbarProps {
-  onOpenBackupModal: () => void;
-  onOpenUpdateModal: () => void;
+  onOpenAboutModal: () => void;
   hasUpdateAvailable?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  onOpenBackupModal,
-  onOpenUpdateModal,
+  onOpenAboutModal,
   hasUpdateAvailable = false,
 }) => {
   const currentDateStr = new Intl.DateTimeFormat('ar-EG', {
@@ -60,29 +58,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Right Toolbar */}
           <div className="flex items-center gap-2.5 shrink-0">
             <button
-              id="update-app-btn"
-              onClick={onOpenUpdateModal}
-              className="relative inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-[#c9a86a]/50 text-white text-sm font-bold shadow-sm transition cursor-pointer"
-              title="التحقق من تحديثات البرنامج عبر GitHub"
+              id="about-app-btn"
+              onClick={onOpenAboutModal}
+              className="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#c9a86a] hover:bg-[#d6b87d] text-[#0c2f38] text-sm font-bold shadow-sm transition cursor-pointer"
+              title="حول التطبيق - تحديث البرنامج وإدارة قاعدة البيانات"
             >
-              <RefreshCw className="w-4 h-4 text-[#f1deb5]" />
-              <span className="hidden sm:inline">تحديث البرنامج</span>
+              <Info className="w-4 h-4" />
+              <span>حول التطبيق</span>
               {hasUpdateAvailable && (
                 <span
                   className="absolute -top-1 -left-1 w-3 h-3 rounded-full bg-[#f59e0b] ring-2 ring-[#0f3f4a] animate-pulse"
                   aria-label="يتوفر تحديث جديد"
                 />
               )}
-            </button>
-
-            <button
-              id="backup-restore-btn"
-              onClick={onOpenBackupModal}
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#c9a86a] hover:bg-[#d6b87d] text-[#0c2f38] text-sm font-bold shadow-sm transition cursor-pointer"
-              title="إدارة قاعدة بيانات SQLite والنسخ الاحتياطي"
-            >
-              <Database className="w-4 h-4" />
-              <span className="hidden md:inline">قاعدة البيانات (detainees.db)</span>
             </button>
           </div>
         </div>

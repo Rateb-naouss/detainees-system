@@ -8,6 +8,7 @@ import { DetaineeProfileModal } from './components/DetaineeProfileModal';
 import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { BackupRestoreModal } from './components/BackupRestoreModal';
 import { UpdateModal } from './components/UpdateModal';
+import { AboutAppModal } from './components/AboutAppModal';
 import { Detainee, DetaineeFilters } from './types';
 import { loadDetainees, saveDetainees } from './utils/storage';
 import { 
@@ -43,6 +44,7 @@ export default function App() {
   const [detaineeToDelete, setDetaineeToDelete] = useState<Detainee | null>(null);
   const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
   const [hasUpdateAvailable, setHasUpdateAvailable] = useState(false);
 
   // Toast / Status banner
@@ -285,8 +287,7 @@ export default function App() {
 
       {/* Main Navbar */}
       <Navbar
-        onOpenBackupModal={() => setIsBackupModalOpen(true)}
-        onOpenUpdateModal={() => setIsUpdateModalOpen(true)}
+        onOpenAboutModal={() => setIsAboutModalOpen(true)}
         hasUpdateAvailable={hasUpdateAvailable}
       />
 
@@ -372,6 +373,15 @@ export default function App() {
         isOpen={isUpdateModalOpen}
         onClose={() => setIsUpdateModalOpen(false)}
         onUpdateAvailabilityChange={setHasUpdateAvailable}
+      />
+
+      {/* About App Modal */}
+      <AboutAppModal
+        isOpen={isAboutModalOpen}
+        onClose={() => setIsAboutModalOpen(false)}
+        onOpenUpdateModal={() => setIsUpdateModalOpen(true)}
+        onOpenBackupModal={() => setIsBackupModalOpen(true)}
+        hasUpdateAvailable={hasUpdateAvailable}
       />
 
     </div>
